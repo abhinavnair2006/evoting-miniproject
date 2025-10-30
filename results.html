@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ✅ UPDATED: Winner Announcement Modal with Improved UI -->
+<div id="winner-modal" class="fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300 opacity-0 hidden p-4">
+    <div id="confetti-container" class="absolute inset-0 pointer-events-none"></div>
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center transform scale-95 transition-transform duration-300 relative">
+        <div class="absolute -top-12 left-1/2 -translate-x-1/2">
+            <div class="mx-auto bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full h-24 w-24 flex items-center justify-center border-4 border-white shadow-lg">
+                <i class="fas fa-trophy text-5xl text-white"></i>
+            </div>
+        </div>
+        <h2 class="text-4xl font-extrabold mt-16 mb-2 text-gray-800">Winners Declared!</h2>
+        <p class="text-gray-500 mb-6">Congratulations to the new student representatives.</p>
+        
+        <div class="space-y-3 text-left border-t pt-5">
+            {% if winners %}
+                {% for position, winner_name in winners.items() %}
+                <div class="bg-gray-100 p-4 rounded-xl">
+                    <p class="text-sm font-medium text-gray-500">{{ position }}</p>
+                    <p class="font-bold text-xl text-blue-600">{{ winner_name }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center text-gray-500 py-4">Winners are being determined.</p>
+            {% endif %}
+        </div>
+
+        <button id="close-modal-btn" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors text-lg">
+            View Full Results
+        </button>
+    </div>
+</div>
+
+<!-- Main Results Content -->
+<div class="max-w-4xl mx-auto">
+    <div class="content-card rounded-lg shadow-xl p-8">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-800 border-b pb-4">Election Results</h2>
+        
+        {% if results %}
+            {% for position, candidates in results.items() %}
+                <div class="mb-8">
+                    <h3 class="text-2xl font-semibold text-blue-700 mb-4">{{ position }}</h3>
+                    <div class="space-y-4">
+                        {% for candidate in candidates %}
+                            <div class="p-4 rounded-lg border bg-gray-50">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-bold text-lg text-gray-700">{{ candidate.name }}</span>
+                                    <span class="font-semibold text-gray-600">{{ candidate.votes }} Vote(s)</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-4">
+                                    <div class="bg-blue-600 h-4 rounded-full text-xs font-medium text-blue-100 text-center p-0.5 leading-none" style="width: {{ candidate.percentage }}%">
+                                       {{ candidate.percentage }}%
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-center text-gray-600">No votes have been cast yet or results are being compiled.</p>
+        {% endif %}
+
+        
+    </div>
+</div>
+
+<!-- CSS for Confetti Animation -->
+<style>
+    .confetti {
+        width: 10px;
+        height: 10px;
+        background-color: #f00;
+        position: absolute;
+        animation: confetti-fall 3s linear infinite;
+    }
+    @keyframes confetti-fall {
+        0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+</style>
+
+<!-- JavaScript to control the modal and confetti -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('winner-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const confettiContainer = document.getElementById('confetti-container');
+
+        function showModal() {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.transform').classList.remove('scale-95');
+                startConfetti();
+            }, 10);
+        }
+
+        function hideModal() {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.transform').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                stopConfetti();
+            }, 300);
+        }
+
+        function startConfetti() {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800'];
+            for (let i = 0; i < 150; i++) { // Increased confetti count
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 3) + 's'; // Varied fall speed
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.opacity = Math.random();
+                confettiContainer.appendChild(confetti);
+            }
+        }
+        
+        function stopConfetti() {
+            confettiContainer.innerHTML = '';
+        }
+
+        closeModalBtn.addEventListener('click', hideModal);
+        
+        // Show modal automatically after a short delay
+        setTimeout(showModal, 500);
+    });
+</script>
+{% endblock content %}

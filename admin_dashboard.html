@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="content-card rounded-lg shadow-xl p-8">
+        <div class="flex items-center justify-between border-b pb-4 mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">Admin Dashboard</h2>
+            <span class="text-sm font-medium text-gray-500">Election Control Panel</span>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="mb-6">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-6" aria-label="Tabs" id="admin-tabs">
+                    <a href="#setup" class="tab-link active-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-sitemap mr-2"></i>Election Setup
+                    </a>
+                    <a href="#candidates" class="tab-link inactive-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-users mr-2"></i>Candidates
+                    </a>
+                    <a href="#settings" class="tab-link inactive-tab whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tab-content">
+            <!-- Election Setup Tab -->
+            <div id="setup" class="tab-pane">
+                <div class="bg-gray-50 p-6 rounded-lg border">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800 flex items-center"><i class="fas fa-flag-checkered mr-3 text-blue-600"></i>Manage Positions</h3>
+                    <form method="POST" action="{{ url_for('add_position') }}">
+                        {{ position_form.hidden_tag() }}
+                        <div class="mb-4">
+                            {{ position_form.name.label(class="block text-gray-700 text-sm font-bold mb-2") }}
+                            {{ position_form.name(class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500") }}
+                        </div>
+                        <button type="submit" name="submit_position" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
+                            <i class="fas fa-plus mr-2"></i>Add Position
+                        </button>
+                    </form>
+                    <hr class="my-6">
+                    <h4 class="font-semibold mb-3 text-gray-700">Current Positions:</h4>
+                    <ul class="space-y-2">
+                        {% for position in positions %}
+                        <li class="flex justify-between items-center bg-white p-3 rounded-md border shadow-sm">
+                            <span class="text-gray-800 font-medium">{{ position.name }}</span>
+                            <form method="POST" action="{{ url_for('delete_position', position_id=position.id) }}" onsubmit="return confirm('Are you sure? This will delete all candidates in this position.');">
+                                <button type="submit" class="text-red-500 hover:text-red-700 transition-colors"><i class="fas fa-trash-alt"></i></button>
+                            </form>
+                        </li>
+                        {% else %}
+                        <li class="text-center text-gray-500 py-2">No positions created yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Candidates Tab -->
+            <div id="candidates" class="tab-pane hidden">
+                <div class="bg-gray-50 p-6 rounded-lg border">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800 flex items-center"><i class="fas fa-user-plus mr-3 text-green-600"></i>Manage Candidates</h3>
+                    <form method="POST" action="{{ url_for('add_candidate') }}">
+                        {{ candidate_form.hidden_tag() }}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                {{ candidate_form.name.label(class="block text-gray-700 text-sm font-bold mb-2") }}
+                                {{ candidate_form.name(class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500") }}
+                            </div>
+                            <div>
+                                <label for="position_id" class="block text-gray-700 text-sm font-bold mb-2">Assign to Position</label>
+                                <select name="position_id" id="position_id" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    {% for pos in positions %}
+                                    <option value="{{ pos.id }}">{{ pos.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" name="submit_candidate" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
+                             <i class="fas fa-user-check mr-2"></i>Add Candidate
+                        </button>
+                    </form>
+                    <hr class="my-6">
+                    <h4 class="font-semibold mb-3 text-gray-700">Current Candidates:</h4>
+                    <ul class="space-y-2">
+                        {% for cand in candidates %}
+                        <li class="flex justify-between items-center bg-white p-3 rounded-md border shadow-sm">
+                            <div>
+                                <span class="text-gray-800 font-medium">{{ cand.name }}</span> 
+                                <span class="text-sm text-gray-500 ml-2">({{ cand.position.name }})</span>
+                            </div>
+                            <form method="POST" action="{{ url_for('delete_candidate', candidate_id=cand.id) }}" onsubmit="return confirm('Are you sure?');">
+                                <button type="submit" class="text-red-500 hover:text-red-700 transition-colors"><i class="fas fa-trash-alt"></i></button>
+                            </form>
+                        </li>
+                        {% else %}
+                        <li class="text-center text-gray-500 py-2">No candidates added yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-pane hidden">
+                <div class="bg-gray-50 p-6 rounded-lg border">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800 flex items-center"><i class="fas fa-calendar-alt mr-3 text-purple-600"></i>Set Results Release Time</h3>
+                    {% if current_release_time %}
+                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded-r-lg">
+                            <p class="font-bold">Currently Scheduled</p>
+                            <p>Results will be released on: {{ current_release_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                    {% else %}
+                        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4 rounded-r-lg">
+                            <p class="font-bold">Not Scheduled</p>
+                            <p>No release time has been set for the results.</p>
+                        </div>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('admin_dashboard') }}">
+                        {{ time_form.hidden_tag() }}
+                        <div class="mb-4">
+                            {{ time_form.release_time.label(class="block text-gray-700 text-sm font-bold mb-2") }}
+                            <input type="datetime-local" name="release_time" class="shadow-sm appearance-none border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                        </div>
+                        <button type="submit" name="submit_time" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center">
+                            <i class="fas fa-save mr-2"></i>Save Schedule
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .active-tab {
+        border-color: #3b82f6; /* blue-500 */
+        color: #3b82f6;
+    }
+    .inactive-tab {
+        border-color: transparent;
+        color: #6b7280; /* gray-500 */
+    }
+    .inactive-tab:hover {
+        border-color: #d1d5db; /* gray-300 */
+        color: #111827; /* gray-900 */
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabs = document.querySelectorAll('.tab-link');
+        const panes = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function(event) {
+                event.preventDefault();
+                
+                // Deactivate all tabs and hide all panes
+                tabs.forEach(t => {
+                    t.classList.remove('active-tab');
+                    t.classList.add('inactive-tab');
+                });
+                panes.forEach(p => {
+                    p.classList.add('hidden');
+                });
+
+                // Activate the clicked tab
+                tab.classList.remove('inactive-tab');
+                tab.classList.add('active-tab');
+                
+                // Show the corresponding pane
+                const targetPane = document.querySelector(tab.getAttribute('href'));
+                if (targetPane) {
+                    targetPane.classList.remove('hidden');
+                }
+            });
+        });
+    });
+</script>
+{% endblock content %}

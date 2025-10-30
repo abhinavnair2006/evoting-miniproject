@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ✅ NEW: Election Rules Modal -->
+<div id="rules-modal" class="fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300 opacity-0 hidden p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center transform scale-95 transition-transform duration-300 relative">
+        <div class="mx-auto bg-blue-100 rounded-full h-20 w-20 flex items-center justify-center border-4 border-blue-200">
+            <i class="fas fa-gavel text-4xl text-blue-600"></i>
+        </div>
+        <h2 class="text-3xl font-bold mt-6 mb-4 text-gray-800">Election Rules & Guidelines</h2>
+        <p class="text-gray-600 mb-6">Please read the following rules carefully before casting your vote.</p>
+        
+        <div class="space-y-3 text-left border-t border-b py-6 px-4 text-gray-700">
+            <div class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <p>Each student is entitled to **one vote** per position.</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <p>Once submitted, your vote is final and **cannot be changed**.</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <p>Voting is anonymous. Your choices will not be shared with anyone.</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <p>Any attempt to tamper with the voting system will result in disqualification.</p>
+            </div>
+        </div>
+
+        <button id="close-rules-btn" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors text-lg">
+            I Understand and Agree
+        </button>
+    </div>
+</div>
+
+<!-- Main Voting Form Content -->
+<div class="max-w-4xl mx-auto">
+    <div class="content-card rounded-lg shadow-xl p-8">
+        <h2 class="text-3xl font-bold mb-6 text-center text-gray-800 border-b pb-4">Cast Your Vote</h2>
+        
+        {% if positions %}
+            <form method="POST" action="">
+                {% for position in positions %}
+                    <div class="mb-8 p-6 bg-gray-50 rounded-lg border">
+                        <h3 class="text-2xl font-semibold text-blue-700 mb-4">{{ position.name }}</h3>
+                        <div class="space-y-3">
+                            {% for candidate in position.candidates %}
+                                <label class="flex items-center p-4 bg-white rounded-lg border hover:border-blue-500 cursor-pointer transition-all">
+                                    <input type="radio" name="position_{{ position.id }}" value="{{ candidate.id }}" class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                    <span class="ml-4 font-bold text-lg text-gray-700">{{ candidate.name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+                <div class="text-center mt-8">
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 px-12 rounded-lg text-xl transition-colors">
+                        Submit My Vote
+                    </button>
+                </div>
+            </form>
+        {% else %}
+             <div class="text-center">
+                {% if current_user.has_voted %}
+                    <div class="mx-auto bg-green-100 rounded-full h-16 w-16 flex items-center justify-center mb-4">
+                        <i class="fas fa-check text-3xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800">Thank You for Voting!</h3>
+                    <p class="text-gray-600 mt-2">Your vote has been successfully recorded.</p>
+                    <a href="{{ url_for('results') }}" class="mt-6 inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">
+                        View Results
+                    </a>
+                {% else %}
+                     <p class="text-center text-gray-600 py-8">The election has not been set up yet. Please check back later.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- JavaScript to control the rules modal -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('rules-modal');
+        const closeModalBtn = document.getElementById('close-rules-btn');
+        
+        // This boolean is set by the server (Jinja2) to avoid syntax errors in the browser.
+        const shouldShowModal = {{ 'true' if not current_user.has_voted and positions else 'false' }};
+
+        function showModal() {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.transform').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function hideModal() {
+            modal.classList.add('opacity-0');
+            modal.querySelector('.transform').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        closeModalBtn.addEventListener('click', hideModal);
+        
+        // Now, we use the boolean in pure JavaScript.
+        if (shouldShowModal) {
+            setTimeout(showModal, 500);
+        }
+    });
+</script>
+{% endblock content %}

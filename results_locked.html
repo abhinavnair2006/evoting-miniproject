@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-center text-center">
+    <div class="content-card rounded-lg shadow-xl p-12 w-full max-w-2xl">
+        <div class="mx-auto bg-blue-100 rounded-full h-16 w-16 flex items-center justify-center">
+            <svg class="h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h2 class="text-3xl font-bold mt-6 mb-4 text-gray-800">Results are Being Compiled</h2>
+        
+        {% if release_time %}
+            <p class="text-gray-600 text-lg">The official election results will be released on:</p>
+            <p class="text-2xl font-semibold text-blue-600 mt-2">{{ release_time.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        {% else %}
+            <p class="text-gray-600 text-lg">{{ message }}</p>
+        {% endif %}
+
+        <p class="text-sm text-gray-500 mt-6">Thank you for participating in the election. Please check back at the scheduled time.</p>
+
+        
+    </div>
+</div>
+{% endblock content %}
